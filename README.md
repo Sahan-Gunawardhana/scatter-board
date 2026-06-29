@@ -1,4 +1,4 @@
-Scatterboard, A Free Online Photo Collage & Moodboard Maker
+**Scatterboard, A Free Online Photo Collage & Moodboard Maker**
 
 Scatterboard is a free online photo collage and moodboard maker that I built in my spare time because I couldn’t find a tool that worked the way I wanted.
 
