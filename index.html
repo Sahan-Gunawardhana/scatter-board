@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#171714" />
+    <title>Scatterboard — Make a Photo Wall</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>no
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <header class="brand">
+          <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div><strong>Scatterboard</strong><span>Photo wall maker</span></div>
+        </header>
+
+        <section class="upload-card" id="dropZone" tabindex="0" role="button" aria-label="Choose photos or drop them here">
+          <input id="fileInput" type="file" accept="image/*" multiple hidden />
+          <div class="upload-icon" aria-hidden="true">＋</div>
+          <strong>Pick some photos</strong>
+          <p>Drop them here or browse your device.<br />You can add up to 1,000.</p>
+          <button class="button button-light" id="chooseButton" type="button">Choose photos</button>
+        </section>
+
+        <div class="file-summary" aria-live="polite">
+          <div><span>Photos</span><strong id="photoCount">0</strong></div>
+          <div><span>Ready</span><strong id="readyCount">0</strong></div>
+        </div>
+        <button class="clear-button" id="clearButton" type="button" disabled>Clear all photos</button>
+
+        <section class="controls" aria-label="Collage controls">
+          <div class="section-title"><span>Social sizes</span></div>
+          <div class="preset-grid" id="presetGrid">
+            <button type="button" data-width="1080" data-height="1080"><b>IG Square</b><span>1080 × 1080</span></button>
+            <button type="button" data-width="1080" data-height="1350"><b>IG Portrait</b><span>1080 × 1350</span></button>
+            <button type="button" data-width="1080" data-height="1440"><b>IG Tall</b><span>1080 × 1440</span></button>
+            <button type="button" data-width="1080" data-height="566"><b>IG Landscape</b><span>1080 × 566</span></button>
+            <button type="button" data-width="1080" data-height="1920"><b>Story / Reel</b><span>1080 × 1920</span></button>
+          </div>
+
+          <label class="select-field">Aspect ratio
+            <select id="aspectRatio">
+              <option value="custom">Custom</option>
+              <option value="1:1">1:1 Square</option>
+              <option value="4:5">4:5 Portrait</option>
+              <option value="3:4">3:4 Portrait</option>
+              <option value="2:3">2:3 Portrait</option>
+              <option value="4:3">4:3 Landscape</option>
+              <option value="3:2">3:2 Landscape</option>
+              <option value="16:9">16:9 Widescreen</option>
+              <option value="9:16">9:16 Vertical</option>
+              <option value="1.91:1">1.91:1 Wide</option>
+            </select>
+          </label>
+
+          <div class="section-title"><span>Canvas</span><button id="swapSize" class="text-button" type="button">Swap</button></div>
+          <div class="field-row">
+            <label>Width<input id="canvasWidth" type="number" min="800" max="12000" step="100" value="4800" /></label>
+            <label>Height<input id="canvasHeight" type="number" min="800" max="12000" step="100" value="3600" /></label>
+          </div>
+
+          <label class="range-field"><span><b>Overlap</b><output id="overlapValue">60%</output></span><input id="overlap" type="range" min="10" max="72" value="60" /></label>
+          <label class="range-field"><span><b>Rotation</b><output id="rotationValue">7°</output></span><input id="rotation" type="range" min="0" max="18" value="7" /></label>
+          <label class="range-field"><span><b>Border</b><output id="borderValue">7%</output></span><input id="border" type="range" min="2" max="20" value="7" /></label>
+
+          <div class="field-row">
+            <label>Background<input id="background" type="color" value="#dad8d0" /></label>
+            <label>Shuffle seed<input id="seed" type="number" min="1" max="999999" value="4281" /></label>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button class="button button-primary" id="generateButton" type="button" disabled>Make the board</button>
+          <button class="button button-dark" id="downloadButton" type="button" disabled>Download PNG</button>
+        </div>
+
+        <details class="advanced">
+          <summary>Extras</summary>
+          <div class="tool-section">
+            <span class="tool-label">Animation</span>
+            <div class="mini-grid three">
+              <button id="replayButton" type="button" disabled>Replay</button>
+              <button id="pauseButton" type="button" disabled>Pause</button>
+              <button id="recordButton" type="button" disabled>Record WebM</button>
+            </div>
+            <label class="select-field compact">Throw speed
+              <select id="animationSpeed"><option value="4">Slow</option><option value="2">Normal</option><option value="1" selected>Rapid</option></select>
+            </label>
+          </div>
+          <div class="tool-section">
+            <span class="tool-label">Board</span>
+            <div class="mini-grid">
+              <button id="shuffleButton" type="button" disabled>Shuffle</button>
+              <button id="pinButton" type="button" disabled>Pin selected</button>
+              <button id="dedupeButton" type="button" disabled>Remove duplicates</button>
+            </div>
+          </div>
+          <div class="tool-section option-list">
+            <label><input id="editMode" type="checkbox" /> Reposition cards by dragging</label>
+            <label><input id="safeArea" type="checkbox" /> Show safe-area guide</label>
+            <label><input id="shadows" type="checkbox" checked /> Paper shadows</label>
+            <label><input id="texture" type="checkbox" /> Paper texture</label>
+          </div>
+          <div class="tool-section">
+            <span class="tool-label">Export</span>
+            <div class="field-row">
+              <label>Format<select id="exportFormat"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option></select></label>
+              <label>Quality<select id="exportQuality"><option value="0.72">Smaller</option><option value="0.86">Balanced</option><option value="0.95" selected>Maximum</option></select></label>
+            </div>
+          </div>
+        </details>
+        <p class="privacy">Your photos stay in this tab.</p>
+      </aside>
+
+      <main class="workspace">
+        <header class="workspace-bar">
+          <div><span class="eyebrow">Preview</span><h1>Photo wall</h1></div>
+          <div class="status-pill" id="statusPill"><i></i><span id="statusText">Add some photos</span></div>
+        </header>
+
+        <section class="stage" id="stage">
+          <div class="empty-state" id="emptyState">
+            <div class="empty-stack" aria-hidden="true"><i></i><i></i><i></i></div>
+            <h2>Drop in some photos.</h2>
+            <p>They’ll land on the board one by one. Add a few or throw in a thousand.</p>
+          </div>
+          <canvas id="previewCanvas" aria-label="Generated photo collage preview"></canvas>
+          <div class="safe-area" id="safeAreaGuide" hidden><span>Safe area</span></div>
+          <div class="selection-box" id="selectionBox" hidden></div>
+          <div class="progress" id="progress" hidden><span id="progressBar"></span></div>
+        </section>
+        <footer class="workspace-footer"><span id="canvasMeta">4800 × 3600 px</span><span>Nothing cropped or stretched</span></footer>
+      </main>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
